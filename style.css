@@ -47,6 +47,11 @@ li { margin-bottom: 6px; }
 .work p { margin: 4px 0 0; color: var(--muted); font-size: 0.97rem; }
 
 /* case studies */
+video { display: block; width: 100%; height: auto; background: #eee; border: 1px solid var(--line); border-radius: 4px; }
+.clips { display: grid; gap: 28px; }
+.clips figure, .phones figure { margin: 0; }
+.phones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 14px; }
+.phones video { border-radius: 10px; }
 .stack { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .stack li { margin: 0; padding: 3px 10px; background: var(--soft); border-radius: 4px; font-size: 0.9rem; }
 
@@ -80,6 +85,7 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line);
   main { padding-top: 32px; }
   h1 { font-size: 1.7rem; }
   .gallery { grid-template-columns: 1fr; }
+  .phones { grid-template-columns: 1fr 1fr; }
   /* keep diagram labels readable; the box scrolls sideways instead of shrinking */
   .diagram { overflow-x: auto; padding: 12px; }
   .diagram svg { min-width: 560px; }
