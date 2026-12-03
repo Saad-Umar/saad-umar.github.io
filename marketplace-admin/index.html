@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marketplace Admin Console · Saad Umar</title>
+  <meta name="description" content="A staff console for a local-business marketplace and media super app: business verification, categories, audiobook publishing, licence windows and audit history.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Marketplace Admin Console">
+  <meta property="og:description" content="A staff console for a local-business marketplace and media super app: verification, publishing, licensing and audit history.">
+  <meta property="og:url" content="https://saad-umar.github.io/marketplace-admin/">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <a class="back" href="/">&larr; Back to all work</a>
+
+    <h1>Marketplace Admin Console</h1>
+    <p class="summary">A staff console for a local-business marketplace and media super app (client under NDA; screenshots use demo data).</p>
+
+    <h2>My role</h2>
+    <p>Lead backend engineer on the platform. I built this admin console and owned the OpenAPI contract shared with the iOS and Android apps.</p>
+
+    <h2>The problem</h2>
+    <p>Staff needed one place to check businesses before they appear in the app, keep the category list in order, and publish audiobooks only while the licence allows it. Every decision had to be recorded with who made it and why.</p>
+
+    <h2>What I built</h2>
+    <ul>
+      <li><strong>Business verification.</strong> A queue of businesses waiting for review. Staff approve or deny each one, and a reason is required either way.</li>
+      <li><strong>Categories.</strong> Create, edit and organise the categories businesses are listed under.</li>
+      <li><strong>Audiobook publishing.</strong> Each chapter uploads straight to the media provider with resumable uploads, so a dropped connection doesn't restart the file. Staff see processing status and can preview playback before publishing.</li>
+      <li><strong>Licence windows.</strong> A title can't be published outside its licence window, and it is unpublished automatically when the licence ends.</li>
+      <li><strong>Audit history.</strong> Every record shows who changed what, and when.</li>
+    </ul>
+    <p>Security was part of the design from the start:</p>
+    <ul>
+      <li>Admin-only sign-in with mandatory TOTP two-factor authentication.</li>
+      <li>Sessions end after 30 minutes of inactivity.</li>
+      <li>Every destructive action asks for confirmation and a reason.</li>
+      <li>Role checks are enforced by the backend on every call, not only in the interface.</li>
+    </ul>
+    <p>Behind the console sits an event-driven backend: one API Gateway in front of 14 Node.js and TypeScript microservices on AWS ECS. Each service has its own PostgreSQL database, and they talk through EventBridge and SQS with dead-letter queues. The infrastructure is provisioned with Terraform.</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 720 460" role="img" aria-labelledby="d-title d-desc">
+        <title id="d-title">Architecture</title>
+        <desc id="d-desc">The admin console calls the API Gateway, which routes to the admin, content and media services. Each service stores data in PostgreSQL. The media service uploads to Mux, and Mux webhooks arrive through EventBridge.</desc>
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+          </marker>
+        </defs>
+        <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" text-anchor="middle">
+          <g fill="#fff" stroke="#333" stroke-width="1.5">
+            <rect x="10" y="155" width="150" height="64" rx="6"/>
+            <rect x="195" y="155" width="150" height="64" rx="6"/>
+            <rect x="380" y="40" width="150" height="64" rx="6"/>
+            <rect x="380" y="155" width="150" height="64" rx="6"/>
+            <rect x="380" y="270" width="150" height="64" rx="6"/>
+            <rect x="565" y="97" width="145" height="64" rx="6"/>
+            <rect x="565" y="270" width="145" height="64" rx="6"/>
+            <rect x="565" y="385" width="145" height="64" rx="6"/>
+          </g>
+          <g fill="#1c1c1c" font-size="15" font-weight="600">
+            <text x="85" y="185">Admin console</text>
+            <text x="270" y="185">API Gateway</text>
+            <text x="455" y="70">Admin service</text>
+            <text x="455" y="185">Content service</text>
+            <text x="455" y="300">Media service</text>
+            <text x="637" y="127">PostgreSQL</text>
+            <text x="637" y="300">Mux</text>
+            <text x="637" y="415">EventBridge</text>
+          </g>
+          <g fill="#5f6368" font-size="12">
+            <text x="85" y="205">Next.js, Refine</text>
+            <text x="270" y="205">AWS</text>
+            <text x="455" y="90">Node.js, ECS</text>
+            <text x="455" y="205">Node.js, ECS</text>
+            <text x="455" y="320">Node.js, ECS</text>
+            <text x="637" y="147">one per service</text>
+            <text x="637" y="320">video and audio</text>
+            <text x="637" y="435">events</text>
+          </g>
+          <g stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
+            <path d="M162,187 L193,187"/>
+            <path d="M347,180 L378,80"/>
+            <path d="M347,187 L378,187"/>
+            <path d="M347,194 L378,294"/>
+            <path d="M532,80 L563,118"/>
+            <path d="M532,180 L563,142"/>
+            <path d="M532,282 L566,158"/>
+            <path d="M637,336 L637,383"/>
+          </g>
+          <path d="M532,302 L563,302" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+          <text x="660" y="364" font-size="12" fill="#5f6368" text-anchor="start">webhooks</text>
+        </g>
+      </svg>
+    </figure>
+
+    <h2>Stack</h2>
+    <ul class="stack">
+      <li>Next.js</li>
+      <li>React 18</li>
+      <li>TypeScript (strict)</li>
+      <li>Refine</li>
+      <li>Ant Design</li>
+      <li>TanStack Query</li>
+      <li>openapi-typescript</li>
+      <li>openapi-fetch</li>
+      <li>Firebase Authentication</li>
+      <li>Mux direct uploads</li>
+      <li>HLS preview</li>
+      <li>AWS S3</li>
+      <li>CloudFront</li>
+      <li>WAF</li>
+      <li>Sentry</li>
+      <li>GitHub Actions</li>
+      <li>Vitest</li>
+      <li>Playwright</li>
+    </ul>
+
+    <h2>Result</h2>
+    <p>Staff run verification, categories and publishing from one console. Licences are enforced by the system instead of by memory, and every decision has a name and a reason attached. The typed client generated from the OpenAPI contract keeps the console and the mobile apps in step with the backend.</p>
+
+    <h2>Screenshots</h2>
+    <div class="gallery">
+      <figure>
+        <div class="placeholder" role="img" aria-label="Screenshot placeholder">Screenshot</div>
+        <figcaption>Business verification queue.</figcaption>
+      </figure>
+      <figure>
+        <div class="placeholder" role="img" aria-label="Screenshot placeholder">Screenshot</div>
+        <figcaption>Approving or denying a business, with a required reason.</figcaption>
+      </figure>
+      <figure>
+        <div class="placeholder" role="img" aria-label="Screenshot placeholder">Screenshot</div>
+        <figcaption>Category management.</figcaption>
+      </figure>
+      <figure>
+        <div class="placeholder" role="img" aria-label="Screenshot placeholder">Screenshot</div>
+        <figcaption>Audiobook chapters uploading, with processing status.</figcaption>
+      </figure>
+      <figure>
+        <div class="placeholder" role="img" aria-label="Screenshot placeholder">Screenshot</div>
+        <figcaption>Licence window on a title.</figcaption>
+      </figure>
+      <figure>
+        <div class="placeholder" role="img" aria-label="Screenshot placeholder">Screenshot</div>
+        <figcaption>Audit history on a record.</figcaption>
+      </figure>
+      <figure>
+        <div class="placeholder" role="img" aria-label="Screenshot placeholder">Screenshot</div>
+        <figcaption>Sign-in with two-factor authentication.</figcaption>
+      </figure>
+      <figure>
+        <div class="placeholder" role="img" aria-label="Screenshot placeholder">Screenshot</div>
+        <figcaption>Confirming a destructive action with a reason.</figcaption>
+      </figure>
+    </div>
+
+    <footer>
+      <a href="/">Saad Umar</a> &middot; <a href="https://github.com/Saad-Umar">GitHub</a>
+    </footer>
+  </main>
+</body>
+</html>
